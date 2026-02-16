@@ -9,6 +9,7 @@ interface Props {
   saved: boolean;
   onToggleSave: (id: number) => void;
   onView: (job: Job) => void;
+  matchScore?: number;
 }
 
 function postedLabel(days: number) {
@@ -23,7 +24,14 @@ const sourceBg: Record<Job["source"], string> = {
   Indeed: "bg-warning/10 text-warning border-warning/20",
 };
 
-const JobCard = ({ job, saved, onToggleSave, onView }: Props) => (
+function scoreBadgeClass(score: number) {
+  if (score >= 80) return "bg-success/10 text-success border-success/20";
+  if (score >= 60) return "bg-warning/10 text-warning border-warning/20";
+  if (score >= 40) return "bg-muted text-foreground border-muted/60";
+  return "bg-muted/40 text-muted-foreground border-muted/60";
+}
+
+const JobCard = ({ job, saved, onToggleSave, onView, matchScore }: Props) => (
   <Card className="flex flex-col justify-between transition-all duration-fast hover:border-primary/30">
     <CardContent className="p-space-3 space-y-3">
       {/* Header row */}
@@ -34,9 +42,16 @@ const JobCard = ({ job, saved, onToggleSave, onView }: Props) => (
           </h3>
           <p className="text-sm text-muted-foreground">{job.company}</p>
         </div>
-        <Badge variant="outline" className={`shrink-0 text-[11px] ${sourceBg[job.source]}`}>
-          {job.source}
-        </Badge>
+        <div className="flex flex-col items-end gap-1 shrink-0">
+          <Badge variant="outline" className={`text-[11px] ${sourceBg[job.source]}`}>
+            {job.source}
+          </Badge>
+          {typeof matchScore === "number" && (
+            <Badge variant="outline" className={`text-[11px] tabular-nums ${scoreBadgeClass(matchScore)}`}>
+              {matchScore}%
+            </Badge>
+          )}
+        </div>
       </div>
 
       {/* Meta */}

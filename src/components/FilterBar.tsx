@@ -99,8 +99,8 @@ const FilterBar = ({ filters, onChange }: Props) => {
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="latest">Latest First</SelectItem>
-          <SelectItem value="oldest">Oldest First</SelectItem>
-          <SelectItem value="company">Company A–Z</SelectItem>
+          <SelectItem value="match">Match Score</SelectItem>
+          <SelectItem value="salary">Salary</SelectItem>
         </SelectContent>
       </Select>
     </div>
