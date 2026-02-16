@@ -1,6 +1,16 @@
+import { useState } from "react";
 import { Bookmark } from "lucide-react";
+import { jobs, type Job } from "@/data/jobs";
+import JobCard from "@/components/JobCard";
+import JobDetailModal from "@/components/JobDetailModal";
+import { useSavedJobs } from "@/hooks/useSavedJobs";
 
 const Saved = () => {
+  const { savedIds, toggle, isSaved } = useSavedJobs();
+  const [viewJob, setViewJob] = useState<Job | null>(null);
+
+  const savedJobs = jobs.filter((j) => savedIds.includes(j.id));
+
   return (
     <section className="px-space-4 pt-space-5 pb-space-4">
       <h1 className="font-heading text-4xl font-semibold tracking-tight text-foreground">
@@ -10,12 +20,33 @@ const Saved = () => {
         Jobs you've bookmarked for later review.
       </p>
 
-      <div className="mt-space-4 flex flex-col items-center justify-center rounded-md border border-dashed py-space-5 text-center">
-        <Bookmark className="h-10 w-10 text-muted-foreground/40" />
-        <p className="mt-space-2 text-sm text-muted-foreground">
-          No saved jobs yet. Browse the dashboard and bookmark roles that interest you.
-        </p>
-      </div>
+      {savedJobs.length > 0 ? (
+        <>
+          <p className="mt-space-3 text-sm text-muted-foreground">
+            {savedJobs.length} saved job{savedJobs.length !== 1 && "s"}
+          </p>
+          <div className="mt-space-2 grid gap-space-2 sm:grid-cols-2 lg:grid-cols-3">
+            {savedJobs.map((job) => (
+              <JobCard
+                key={job.id}
+                job={job}
+                saved={isSaved(job.id)}
+                onToggleSave={toggle}
+                onView={setViewJob}
+              />
+            ))}
+          </div>
+        </>
+      ) : (
+        <div className="mt-space-4 flex flex-col items-center justify-center rounded-md border border-dashed py-space-5 text-center">
+          <Bookmark className="h-10 w-10 text-muted-foreground/40" />
+          <p className="mt-space-2 text-sm text-muted-foreground">
+            No saved jobs yet. Browse the dashboard and bookmark roles that interest you.
+          </p>
+        </div>
+      )}
+
+      <JobDetailModal job={viewJob} open={!!viewJob} onClose={() => setViewJob(null)} />
     </section>
   );
 };
