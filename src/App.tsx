@@ -10,6 +10,8 @@ import Saved from "./pages/Saved";
 import Digest from "./pages/Digest";
 import Settings from "./pages/Settings";
 import Proof from "./pages/Proof";
+import JtTest from "./pages/JtTest";
+import JtShip from "./pages/JtShip";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -28,6 +30,8 @@ const App = () => (
             <Route path="/digest" element={<Digest />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/proof" element={<Proof />} />
+            <Route path="/jt/07-test" element={<JtTest />} />
+            <Route path="/jt/08-ship" element={<JtShip />} />
           </Route>
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
