@@ -4,12 +4,24 @@ import { jobs, type Job } from "@/data/jobs";
 import JobCard from "@/components/JobCard";
 import JobDetailModal from "@/components/JobDetailModal";
 import { useSavedJobs } from "@/hooks/useSavedJobs";
+import { useJobStatus } from "@/hooks/useJobStatus";
+import { useToast } from "@/hooks/use-toast";
+import type { JobStatus } from "@/hooks/useJobStatus";
 
 const Saved = () => {
   const { savedIds, toggle, isSaved } = useSavedJobs();
+  const { getStatus, setStatus } = useJobStatus();
+  const { toast } = useToast();
   const [viewJob, setViewJob] = useState<Job | null>(null);
 
   const savedJobs = jobs.filter((j) => savedIds.includes(j.id));
+
+  const handleStatusChange = (jobId: number, status: JobStatus) => {
+    setStatus(jobId, status);
+    if (status !== "Not Applied") {
+      toast({ title: `Status updated: ${status}` });
+    }
+  };
 
   return (
     <section className="px-space-4 pt-space-5 pb-space-4">
@@ -33,6 +45,8 @@ const Saved = () => {
                 saved={isSaved(job.id)}
                 onToggleSave={toggle}
                 onView={setViewJob}
+                status={getStatus(job.id)}
+                onStatusChange={handleStatusChange}
               />
             ))}
           </div>

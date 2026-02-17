@@ -3,6 +3,14 @@ import type { Job } from "@/data/jobs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { type JobStatus, JOB_STATUSES } from "@/hooks/useJobStatus";
 
 interface Props {
   job: Job;
@@ -10,6 +18,8 @@ interface Props {
   onToggleSave: (id: number) => void;
   onView: (job: Job) => void;
   matchScore?: number;
+  status: JobStatus;
+  onStatusChange: (jobId: number, status: JobStatus) => void;
 }
 
 function postedLabel(days: number) {
@@ -31,7 +41,14 @@ function scoreBadgeClass(score: number) {
   return "bg-muted/40 text-muted-foreground border-muted/60";
 }
 
-const JobCard = ({ job, saved, onToggleSave, onView, matchScore }: Props) => (
+const statusBadgeClass: Record<JobStatus, string> = {
+  "Not Applied": "bg-muted text-muted-foreground border-muted/60",
+  Applied: "bg-primary/10 text-primary border-primary/20",
+  Rejected: "bg-destructive/10 text-destructive border-destructive/20",
+  Selected: "bg-success/10 text-success border-success/20",
+};
+
+const JobCard = ({ job, saved, onToggleSave, onView, matchScore, status, onStatusChange }: Props) => (
   <Card className="flex flex-col justify-between transition-all duration-fast hover:border-primary/30">
     <CardContent className="p-space-3 space-y-3">
       {/* Header row */}
@@ -63,6 +80,28 @@ const JobCard = ({ job, saved, onToggleSave, onView, matchScore }: Props) => (
       <p className="text-sm font-medium text-foreground">{job.salaryRange}</p>
 
       <p className="text-xs text-muted-foreground">{postedLabel(job.postedDaysAgo)}</p>
+
+      {/* Status */}
+      <div className="flex items-center gap-2">
+        <Badge variant="outline" className={`text-[11px] ${statusBadgeClass[status]}`}>
+          {status}
+        </Badge>
+        <Select
+          value={status}
+          onValueChange={(v) => onStatusChange(job.id, v as JobStatus)}
+        >
+          <SelectTrigger className="h-7 w-28 text-xs">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {JOB_STATUSES.map((s) => (
+              <SelectItem key={s} value={s} className="text-xs">
+                {s}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
 
       {/* Actions */}
       <div className="flex items-center gap-2 pt-1">
