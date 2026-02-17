@@ -4,15 +4,18 @@ import FilterBar, { type Filters } from "@/components/FilterBar";
 import JobCard from "@/components/JobCard";
 import JobDetailModal from "@/components/JobDetailModal";
 import { useSavedJobs } from "@/hooks/useSavedJobs";
+import { useJobStatus } from "@/hooks/useJobStatus";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Alert } from "@/components/ui/alert";
+import { useToast } from "@/hooks/use-toast";
 import {
   computeMatchScore,
   hasMeaningfulPreferences,
   loadPreferences,
   type JobTrackerPreferences,
 } from "@/lib/jobPreferences";
+import type { JobStatus } from "@/hooks/useJobStatus";
 
 const defaultFilters: Filters = {
   keyword: "",
@@ -21,6 +24,7 @@ const defaultFilters: Filters = {
   experience: "all",
   source: "all",
   sort: "latest",
+  status: "all",
 };
 
 function parseSalaryToNumber(s: string): number | null {
@@ -30,16 +34,11 @@ function parseSalaryToNumber(s: string): number | null {
     k: Boolean(m[3]),
   }));
   if (nums.length === 0) return null;
-
-  // pick the largest numeric token as "best effort" salary
   const maxToken = nums.reduce((a, b) => (b.n > a.n ? b : a));
   let value = maxToken.n;
   if (maxToken.k) value *= 1000;
-
-  // Normalize common units
-  if (raw.includes("lpa")) value *= 100000; // lakhs per annum
+  if (raw.includes("lpa")) value *= 100000;
   if (raw.includes("month")) value *= 12;
-
   return Number.isFinite(value) ? value : null;
 }
 
@@ -47,6 +46,8 @@ const Dashboard = () => {
   const [filters, setFilters] = useState<Filters>(defaultFilters);
   const [viewJob, setViewJob] = useState<Job | null>(null);
   const { toggle, isSaved } = useSavedJobs();
+  const { getStatus, setStatus } = useJobStatus();
+  const { toast } = useToast();
   const [showOnlyMatches, setShowOnlyMatches] = useState(false);
 
   const prefs = useMemo<JobTrackerPreferences | null>(() => loadPreferences(), []);
@@ -58,6 +59,13 @@ const Dashboard = () => {
       matchScore: computeMatchScore(job, prefs),
     }));
   }, [prefs]);
+
+  const handleStatusChange = (jobId: number, status: JobStatus) => {
+    setStatus(jobId, status);
+    if (status !== "Not Applied") {
+      toast({ title: `Status updated: ${status}` });
+    }
+  };
 
   const filtered = useMemo(() => {
     let list = [...scoredJobs];
@@ -76,6 +84,10 @@ const Dashboard = () => {
     if (filters.experience !== "all") list = list.filter(({ job }) => job.experience === filters.experience);
     if (filters.source !== "all") list = list.filter(({ job }) => job.source === filters.source);
 
+    if (filters.status !== "all") {
+      list = list.filter(({ job }) => getStatus(job.id) === filters.status);
+    }
+
     if (showOnlyMatches && prefs && typeof prefs.minMatchScore === "number") {
       list = list.filter(({ matchScore }) => matchScore >= prefs.minMatchScore);
     }
@@ -90,7 +102,7 @@ const Dashboard = () => {
       });
 
     return list;
-  }, [filters, scoredJobs, showOnlyMatches, prefs]);
+  }, [filters, scoredJobs, showOnlyMatches, prefs, getStatus]);
 
   return (
     <section className="px-space-4 pt-space-5 pb-space-4">
@@ -145,6 +157,8 @@ const Dashboard = () => {
             onToggleSave={toggle}
             onView={setViewJob}
             matchScore={matchScore}
+            status={getStatus(job.id)}
+            onStatusChange={handleStatusChange}
           />
         ))}
       </div>

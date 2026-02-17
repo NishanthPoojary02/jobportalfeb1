@@ -8,6 +8,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { locations, modes, experienceLevels, sources } from "@/data/jobs";
+import { JOB_STATUSES } from "@/hooks/useJobStatus";
 
 export interface Filters {
   keyword: string;
@@ -16,6 +17,7 @@ export interface Filters {
   experience: string;
   source: string;
   sort: string;
+  status: string;
 }
 
 interface Props {
@@ -87,6 +89,19 @@ const FilterBar = ({ filters, onChange }: Props) => {
         <SelectContent>
           <SelectItem value="all">All Sources</SelectItem>
           {sources.map((s) => (
+            <SelectItem key={s} value={s}>{s}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+
+      {/* Status */}
+      <Select value={filters.status} onValueChange={(v) => set("status", v)}>
+        <SelectTrigger className="w-36">
+          <SelectValue placeholder="Status" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">All Statuses</SelectItem>
+          {JOB_STATUSES.map((s) => (
             <SelectItem key={s} value={s}>{s}</SelectItem>
           ))}
         </SelectContent>

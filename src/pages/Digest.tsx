@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Mail, Copy, Check, Sparkles } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Mail, Copy, Check, Sparkles, Activity } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -13,6 +13,8 @@ import {
   digestToPlainText,
   type DigestEntry,
 } from "@/lib/digestEngine";
+import { loadStatusLog, type StatusLogEntry } from "@/hooks/useJobStatus";
+import { jobs } from "@/data/jobs";
 
 function scoreBadgeClass(score: number) {
   if (score >= 80) return "bg-success/10 text-success border-success/20";
@@ -35,6 +37,22 @@ const Digest = () => {
   const prefs = loadPreferences();
   const prefsReady = hasMeaningfulPreferences(prefs);
   const [copied, setCopied] = useState(false);
+
+  const jobMap = useMemo(() => new Map(jobs.map((j) => [j.id, j])), []);
+
+  const recentStatusUpdates = useMemo(() => {
+    const log = loadStatusLog();
+    // Show last 10, newest first, exclude "Not Applied"
+    return log
+      .filter((e) => e.status !== "Not Applied")
+      .slice(-10)
+      .reverse()
+      .map((entry) => ({
+        ...entry,
+        jobTitle: jobMap.get(entry.jobId)?.title ?? `Job #${entry.jobId}`,
+        company: jobMap.get(entry.jobId)?.company ?? "",
+      }));
+  }, [jobMap]);
 
   // Try loading existing digest on mount
   const existingStored = loadDigest(getTodayDateStr());
@@ -230,6 +248,48 @@ const Digest = () => {
           Create Email Draft
         </Button>
       </div>
+
+      {/* Recent Status Updates */}
+      {recentStatusUpdates.length > 0 && (
+        <Card className="mt-space-3 max-w-3xl mx-auto">
+          <CardContent className="p-space-4">
+            <div className="flex items-center gap-2 border-b pb-space-2 mb-space-3">
+              <Activity className="h-5 w-5 text-primary" />
+              <h2 className="font-heading text-xl font-semibold text-foreground">
+                Recent Status Updates
+              </h2>
+            </div>
+            <ul className="space-y-2">
+              {recentStatusUpdates.map((entry, idx) => {
+                const statusClass =
+                  entry.status === "Selected"
+                    ? "bg-success/10 text-success border-success/20"
+                    : entry.status === "Rejected"
+                      ? "bg-destructive/10 text-destructive border-destructive/20"
+                      : "bg-primary/10 text-primary border-primary/20";
+                return (
+                  <li key={idx} className="flex items-center justify-between rounded-md border p-space-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-foreground truncate">
+                        {entry.jobTitle}
+                      </p>
+                      <p className="text-xs text-muted-foreground">{entry.company}</p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <Badge variant="outline" className={`text-[11px] ${statusClass}`}>
+                        {entry.status}
+                      </Badge>
+                      <span className="text-[11px] text-muted-foreground tabular-nums">
+                        {new Date(entry.changedAt).toLocaleDateString("en-IN")}
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
 
       <p className="mt-space-3 text-center text-xs text-muted-foreground/60">
         Demo Mode: Daily 9AM trigger simulated manually.
