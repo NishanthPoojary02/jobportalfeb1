@@ -13,6 +13,8 @@ import Proof from "./pages/Proof";
 import JtTest from "./pages/JtTest";
 import JtShip from "./pages/JtShip";
 import JtProof from "./pages/JtProof";
+import RbStep from "./pages/RbStep";
+import RbProof from "./pages/RbProof";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -34,6 +36,8 @@ const App = () => (
             <Route path="/jt/proof" element={<JtProof />} />
             <Route path="/jt/07-test" element={<JtTest />} />
             <Route path="/jt/08-ship" element={<JtShip />} />
+            <Route path="/rb/:slug" element={<RbStep />} />
+            <Route path="/rb/proof" element={<RbProof />} />
           </Route>
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
