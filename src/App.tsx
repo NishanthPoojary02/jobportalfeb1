@@ -13,6 +13,8 @@ import Proof from "./pages/Proof";
 import JtTest from "./pages/JtTest";
 import JtShip from "./pages/JtShip";
 import JtProof from "./pages/JtProof";
+import RbStep from "./pages/RbStep";
+import RbProof from "./pages/RbProof";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
