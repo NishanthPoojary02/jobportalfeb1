@@ -36,6 +36,8 @@ const App = () => (
             <Route path="/jt/proof" element={<JtProof />} />
             <Route path="/jt/07-test" element={<JtTest />} />
             <Route path="/jt/08-ship" element={<JtShip />} />
+            <Route path="/rb/:slug" element={<RbStep />} />
+            <Route path="/rb/proof" element={<RbProof />} />
           </Route>
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
