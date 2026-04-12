@@ -14,9 +14,9 @@ const AppNavbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <nav className="border-b bg-background">
-      <div className="flex items-center justify-between px-space-4 py-space-2">
-        <span className="font-heading text-base font-semibold tracking-tight text-foreground">
+    <nav className="border-b bg-background/95 backdrop-blur-sm sticky top-0 z-40">
+      <div className="flex items-center justify-between px-space-4 py-3">
+        <span className="font-heading text-lg font-bold tracking-tight text-foreground">
           KodNest
         </span>
 

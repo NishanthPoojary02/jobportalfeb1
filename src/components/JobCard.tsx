@@ -49,22 +49,22 @@ const statusBadgeClass: Record<JobStatus, string> = {
 };
 
 const JobCard = ({ job, saved, onToggleSave, onView, matchScore, status, onStatusChange }: Props) => (
-  <Card className="flex flex-col justify-between transition-all duration-fast hover:border-primary/30">
+  <Card className="group flex flex-col justify-between transition-all duration-fast hover:border-primary/30 hover:shadow-sm">
     <CardContent className="p-space-3 space-y-3">
       {/* Header row */}
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="font-heading text-lg font-semibold leading-snug text-foreground truncate">
+          <h3 className="font-heading text-base font-semibold leading-snug text-foreground truncate">
             {job.title}
           </h3>
           <p className="text-sm text-muted-foreground">{job.company}</p>
         </div>
-        <div className="flex flex-col items-end gap-1 shrink-0">
-          <Badge variant="outline" className={`text-[11px] ${sourceBg[job.source]}`}>
+        <div className="flex flex-col items-end gap-1.5 shrink-0">
+          <Badge variant="outline" className={`text-[11px] font-medium ${sourceBg[job.source]}`}>
             {job.source}
           </Badge>
           {typeof matchScore === "number" && (
-            <Badge variant="outline" className={`text-[11px] tabular-nums ${scoreBadgeClass(matchScore)}`}>
+            <Badge variant="outline" className={`text-[11px] font-medium tabular-nums ${scoreBadgeClass(matchScore)}`}>
               {matchScore}%
             </Badge>
           )}
@@ -72,25 +72,25 @@ const JobCard = ({ job, saved, onToggleSave, onView, matchScore, status, onStatu
       </div>
 
       {/* Meta */}
-      <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <span>{job.location} · {job.mode}</span>
         <span>{job.experience === "Fresher" ? "Fresher" : `${job.experience} yrs`}</span>
       </div>
 
-      <p className="text-sm font-medium text-foreground">{job.salaryRange}</p>
+      <p className="text-sm font-semibold text-foreground">{job.salaryRange}</p>
 
       <p className="text-xs text-muted-foreground">{postedLabel(job.postedDaysAgo)}</p>
 
-      {/* Status */}
-      <div className="flex items-center gap-2">
-        <Badge variant="outline" className={`text-[11px] ${statusBadgeClass[status]}`}>
+      {/* Status row */}
+      <div className="flex items-center gap-2 pt-0.5">
+        <Badge variant="outline" className={`text-[11px] font-medium ${statusBadgeClass[status]}`}>
           {status}
         </Badge>
         <Select
           value={status}
           onValueChange={(v) => onStatusChange(job.id, v as JobStatus)}
         >
-          <SelectTrigger className="h-7 w-28 text-xs">
+          <SelectTrigger className="h-8 w-[7.5rem] text-xs shadow-sm">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -104,22 +104,22 @@ const JobCard = ({ job, saved, onToggleSave, onView, matchScore, status, onStatu
       </div>
 
       {/* Actions */}
-      <div className="flex items-center gap-2 pt-1">
-        <Button variant="secondary" size="sm" onClick={() => onView(job)}>
-          <Eye className="mr-1 h-3.5 w-3.5" /> View
+      <div className="flex items-center gap-2 pt-1.5 border-t border-border/50">
+        <Button variant="secondary" size="sm" onClick={() => onView(job)} className="flex-1">
+          <Eye className="mr-1.5 h-3.5 w-3.5" /> View
         </Button>
         <Button
           variant="secondary"
           size="sm"
           onClick={() => onToggleSave(job.id)}
-          className={saved ? "border-primary/40 text-primary" : ""}
+          className={`flex-1 ${saved ? "border-primary/40 text-primary bg-primary/5" : ""}`}
         >
-          {saved ? <BookmarkCheck className="mr-1 h-3.5 w-3.5" /> : <Bookmark className="mr-1 h-3.5 w-3.5" />}
+          {saved ? <BookmarkCheck className="mr-1.5 h-3.5 w-3.5" /> : <Bookmark className="mr-1.5 h-3.5 w-3.5" />}
           {saved ? "Saved" : "Save"}
         </Button>
-        <Button variant="secondary" size="sm" asChild>
+        <Button variant="default" size="sm" asChild className="flex-1">
           <a href={job.applyUrl} target="_blank" rel="noopener noreferrer">
-            <ExternalLink className="mr-1 h-3.5 w-3.5" /> Apply
+            <ExternalLink className="mr-1.5 h-3.5 w-3.5" /> Apply
           </a>
         </Button>
       </div>
