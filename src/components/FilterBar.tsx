@@ -30,15 +30,15 @@ const FilterBar = ({ filters, onChange }: Props) => {
     onChange({ ...filters, [key]: value });
 
   return (
-    <div className="flex flex-wrap items-end gap-3">
+    <div className="flex flex-wrap items-end gap-2.5">
       {/* Keyword search */}
-      <div className="relative w-full sm:w-56">
+      <div className="relative w-full sm:w-60">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           placeholder="Search title or company"
           value={filters.keyword}
           onChange={(e) => set("keyword", e.target.value)}
-          className="pl-9"
+          className="pl-9 shadow-sm"
         />
       </div>
 
